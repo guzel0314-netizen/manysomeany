@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>English Game</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #1f4e5f;
+}
+
+.container {
+    width: 800px;
+    margin: 30px auto;
+    background: #f5e6c8;
+    border-radius: 25px;
+    padding: 20px;
+    border: 6px solid #f2a52b;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    background: #f2a52b;
+    padding: 15px;
+    border-radius: 20px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.progress {
+    height: 14px;
+    background: #ddd;
+    border-radius: 10px;
+    margin: 20px 0;
+}
+.bar {
+    height: 100%;
+    width: 4%;
+    background: #8bc34a;
+    border-radius: 10px;
+}
+
+.question {
+    background: #fff3db;
+    padding: 30px;
+    border-radius: 25px;
+    font-size: 26px;
+    text-align: center;
+}
+
+.answers button {
+    display: block;
+    width: 90%;
+    margin: 10px auto;
+    padding: 18px;
+    font-size: 20px;
+    border-radius: 20px;
+    border: none;
+    background: #ffd089;
+    cursor: pointer;
+}
+
+#explanation {
+    font-size: 20px;
+    text-align: center;
+    margin-top: 15px;
+    min-height: 40px;
+}
+
+#nextBtn {
+    display: none;
+    margin: 20px auto;
+    padding: 12px 30px;
+    font-size: 20px;
+    background: #f2a52b;
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="top">
+<div>🏆 Баллы: <span id="score">0</span></div>
+<div>📋 Вопрос <span id="qnum">1</span>/25</div>
+</div>
+
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+
+<div class="question" id="question"></div>
+<div class="answers" id="answers"></div>
+<div id="explanation"></div>
+<button id="nextBtn">Дальше</button>
+
+</div>
+
+<script>
+
+let score = 0;
+let current = 0;
+
+const questions = [
+
+{q:"I have ___ apples.", a:["a lot of","many","any"], correct:0, exp:"Утверждение → a lot of"},
+{q:"She has ___ milk.", a:["a lot of","much","any"], correct:0, exp:"Утверждение → a lot of"},
+{q:"Do you have ___ friends?", a:["many","a lot of","some"], correct:0, exp:"Вопрос → many"},
+{q:"Do you have ___ water?", a:["much","a lot of","some"], correct:0, exp:"Вопрос → much"},
+{q:"I have ___ toys.", a:["a lot of","many","any"], correct:0, exp:"Утверждение → a lot of"},
+
+/* отрицательные — как ты просила */
+{q:"I don't have ___ apples.", a:["some","a","any"], correct:2, exp:"Отрицание → any"},
+{q:"She doesn't have ___ cat.", a:["a","any","some"], correct:0, exp:"Один предмет → a"},
+{q:"He doesn't have ___ friends.", a:["a","any","a lot of"], correct:1, exp:"Отрицание → any"},
+{q:"Is there ___ juice?", a:["some","a lot of","any"], correct:2, exp:"Вопрос → any"},
+{q:"I don't have ___ milk.", a:["some","a lot of","any"], correct:2, exp:"Отрицание → any"},
+
+{q:"She has ___ books.", a:["some","any","many"], correct:0, exp:"Утверждение → some"},
+{q:"I don't have ___ money.", a:["some","a","much"], correct:2, exp:"Money → much"},
+{q:"Do you have ___ bananas?", a:["any","some","a"], correct:0, exp:"Вопрос → any"},
+{q:"I have ___ juice.", a:["some","any","many"], correct:0, exp:"Утверждение → some"},
+{q:"We don't have ___ eggs.", a:["any","some","a"], correct:0, exp:"Отрицание → any"},
+
+{q:"Are there ___ cars?", a:["many","a lot of","some"], correct:0, exp:"Вопрос → many"},
+{q:"There are ___ dogs.", a:["a lot of","many","any"], correct:0, exp:"Утверждение → a lot of"},
+{q:"There is ___ water.", a:["a lot of","much","any"], correct:0, exp:"Утверждение → a lot of"},
+{q:"Is there ___ milk?", a:["any","some","a lot of"], correct:0, exp:"Вопрос → any"},
+{q:"I don't have ___ friends.", a:["any","some","a lot of"], correct:0, exp:"Отрицание → any"},
+
+{q:"She has ___ pencils.", a:["some","many","any"], correct:0, exp:"Утверждение → some"},
+{q:"Do you have ___ sugar?", a:["much","some","a lot of"], correct:0, exp:"Вопрос → much"},
+{q:"I don't have ___ sugar.", a:["any","some","much"], correct:0, exp:"Отрицание → any"},
+{q:"We have ___ toys.", a:["a lot of","many","any"], correct:0, exp:"Утверждение → a lot of"},
+{q:"Do they have ___ books?", a:["any","some","a"], correct:0, exp:"Вопрос → any"}
+
+];
+
+function loadQuestion(){
+let q = questions[current];
+document.getElementById("question").innerText = q.q;
+document.getElementById("qnum").innerText = current+1;
+
+let html="";
+q.a.forEach((ans,i)=>{
+html += `<button onclick="check(${i})">${ans}</button>`;
+});
+document.getElementById("answers").innerHTML = html;
+
+document.getElementById("explanation").innerText="";
+document.getElementById("nextBtn").style.display="none";
+}
+
+function check(i){
+let q = questions[current];
+
+if(i===q.correct){
+score+=5;
+document.getElementById("explanation").innerText="✅ Верно! "+q.exp;
+}else{
+document.getElementById("explanation").innerText="❌ Неверно! "+q.exp;
+}
+
+document.getElementById("score").innerText=score;
+document.getElementById("nextBtn").style.display="block";
+}
+
+document.getElementById("nextBtn").onclick=()=>{
+current++;
+
+if(current>=questions.length){
+document.getElementById("question").innerText="🎉 Игра окончена!";
+document.getElementById("answers").innerHTML="";
+document.getElementById("explanation").innerText="Ваш результат: "+score;
+document.getElementById("nextBtn").style.display="none";
+return;
+}
+
+document.getElementById("bar").style.width =
+((current+1)/questions.length*100)+"%";
+
+loadQuestion();
+};
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
